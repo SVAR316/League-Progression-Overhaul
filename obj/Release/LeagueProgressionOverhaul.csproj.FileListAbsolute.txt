@@ -1,0 +1,17 @@
+B:\project\League-Progression-Overhaul\bin\Release\LeagueProgressionOverhaul\config\config.json
+B:\project\League-Progression-Overhaul\bin\Release\LeagueProgressionOverhaul\locales\en.json
+B:\project\League-Progression-Overhaul\bin\Release\LeagueProgressionOverhaul\locales\ru.json
+B:\project\League-Progression-Overhaul\bin\Release\LeagueProgressionOverhaul\LeagueProgressionOverhaul.deps.json
+B:\project\League-Progression-Overhaul\bin\Release\LeagueProgressionOverhaul\LeagueProgressionOverhaul.dll
+B:\project\League-Progression-Overhaul\bin\Release\LeagueProgressionOverhaul\LeagueProgressionOverhaul.pdb
+B:\project\League-Progression-Overhaul\obj\Release\EmbeddedAttribute.cs
+B:\project\League-Progression-Overhaul\obj\Release\ValidatableTypeAttribute.cs
+B:\project\League-Progression-Overhaul\obj\Release\LeagueProgressionOverhaul.csproj.AssemblyReference.cache
+B:\project\League-Progression-Overhaul\obj\Release\LeagueProgressionOverhaul.GeneratedMSBuildEditorConfig.editorconfig
+B:\project\League-Progression-Overhaul\obj\Release\LeagueProgressionOverhaul.AssemblyInfoInputs.cache
+B:\project\League-Progression-Overhaul\obj\Release\LeagueProgressionOverhaul.AssemblyInfo.cs
+B:\project\League-Progression-Overhaul\obj\Release\LeagueProgressionOverhaul.csproj.CoreCompileInputs.cache
+B:\project\League-Progression-Overhaul\obj\Release\LeagueProgressionOverhaul.dll
+B:\project\League-Progression-Overhaul\obj\Release\refint\LeagueProgressionOverhaul.dll
+B:\project\League-Progression-Overhaul\obj\Release\LeagueProgressionOverhaul.pdb
+B:\project\League-Progression-Overhaul\obj\Release\ref\LeagueProgressionOverhaul.dll

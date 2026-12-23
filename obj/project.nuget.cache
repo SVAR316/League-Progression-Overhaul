@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "57QwHD/Pgj8=",
+  "success": true,
+  "projectFilePath": "B:\\project\\League-Progression-Overhaul\\LeagueProgressionOverhaul.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\zloym\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.10\\microsoft.aspnetcore.app.internal.assets.10.0.10.nupkg.sha512"
+  ],
+  "logs": []
+}
