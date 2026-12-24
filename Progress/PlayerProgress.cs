@@ -41,6 +41,29 @@ public sealed class Round
     public List<Bot> Bots { get; set; } = [];
 }
 
+/// <summary>
+/// The cohort of all real players. A player belongs to it while their Round has the same Seed and Start;
+/// that Round keeps their XP and raids, and no bots.
+/// </summary>
+public sealed class SharedRound
+{
+    public long Start { get; set; }
+    public long End { get; set; }
+    public int Seed { get; set; }
+
+    /// <summary>Rank whose botXp range new bots use.</summary>
+    public int BotRank { get; set; } = 1;
+
+    public List<Bot> Bots { get; set; } = [];
+}
+
+/// <summary>progress.json when there is a shared round; otherwise the file is the Players dictionary alone.</summary>
+public sealed class ProgressFile
+{
+    public SharedRound? SharedRound { get; set; }
+    public Dictionary<string, PlayerProgress> Players { get; set; } = [];
+}
+
 public sealed class Bot
 {
     public string Name { get; set; } = string.Empty;

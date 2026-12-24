@@ -1,0 +1,11 @@
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\LeagueProgressionOverhaul.Client.csproj.AssemblyReference.cache
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\LeagueProgressionOverhaul.Client.GeneratedMSBuildEditorConfig.editorconfig
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\LeagueProgressionOverhaul.Client.AssemblyInfoInputs.cache
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\LeagueProgressionOverhaul.Client.AssemblyInfo.cs
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\LeagueProgressionOverhaul.Client.csproj.CoreCompileInputs.cache
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\bin\Release\BepInEx\plugins\LeagueProgressionOverhaul\LeagueProgressionOverhaul.Client.dll
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\bin\Release\BepInEx\plugins\LeagueProgressionOverhaul\LeagueProgressionOverhaul.Client.pdb
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\LeagueProgressionOverhaul.Client.dll
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\refint\LeagueProgressionOverhaul.Client.dll
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\LeagueProgressionOverhaul.Client.pdb
+B:\project\League-Progression-Overhaul\client\LeagueProgressionOverhaul.Client\obj\Release\ref\LeagueProgressionOverhaul.Client.dll

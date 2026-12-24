@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#22303c"/>
+      <stop offset="1" stop-color="#0a1016"/>
+    </radialGradient>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-width="1" opacity="0.025"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop offset="0.55" stop-color="#c4302b" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#c4302b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9bec2"/>
+      <stop offset="0.45" stop-color="#5d646a"/>
+      <stop offset="1" stop-color="#2b3035"/>
+    </linearGradient>
+    <radialGradient id="core" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#8a1b17"/>
+      <stop offset="1" stop-color="#1c0607"/>
+    </radialGradient>
+    <clipPath id="hexClip">
+      <polygon points="256,92 372,159 372,293 256,360 140,293 140,159"/>
+    </clipPath>
+    <!-- red rim light around silhouettes -->
+    <filter id="rim" x="-10%" y="-10%" width="120%" height="120%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="fat"/>
+      <feFlood flood-color="#e0453c"/>
+      <feComposite in2="fat" operator="in" result="edge"/>
+      <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="flat" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.015 0.015 0.015 0 0.04  0.015 0.015 0.015 0 0.05  0.015 0.015 0.015 0 0.06  0 0 0 1 0"/></filter>
+  </defs>
+
+  <!-- background -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#hatch)"/>
+  <circle cx="256" cy="226" r="200" fill="url(#glow)"/>
+
+  <!-- hexagon badge -->
+  <polygon points="256,62 398,144 398,308 256,390 114,308 114,144" fill="url(#steel)"/>
+  <polygon points="256,80 383,153 383,299 256,372 129,299 129,153" fill="#15191d"/>
+  <polygon points="256,92 372,159 372,293 256,360 140,293 140,159" fill="url(#core)"/>
+
+  <!-- operators, clipped to the hexagon -->
+  <g clip-path="url(#hexClip)">
+    <!-- high ready operator (Clker-Free-Vector-Images, Pixabay 310078), mirrored to face 9-10 o'clock -->
+    <g filter="url(#rim)">
+      <g filter="url(#flat)" transform="translate(410 0) scale(-1 1)">
+        <svg x="{{HR_X}}" y="{{HR_Y}}" width="{{HR_W}}" height="{{HR_H}}" viewBox="{{HR_VIEWBOX}}">{{HR_INNER}}</svg>
+      </g>
+    </g>
+    <!-- standing operator (OpenClipart-Vectors, Pixabay 1299938) -->
+    <g filter="url(#rim)">
+      <g filter="url(#flat)">
+        <svg x="{{ST_X}}" y="{{ST_Y}}" width="{{ST_W}}" height="{{ST_H}}" viewBox="{{ST_VIEWBOX}}">{{ST_INNER}}</svg>
+      </g>
+    </g>
+  </g>  <!-- inner red frame drawn over the figures -->
+  <polygon points="256,92 372,159 372,293 256,360 140,293 140,159" fill="none" stroke="#c4302b" stroke-width="3"/>
+
+  <!-- title -->
+  <text x="256" y="440" text-anchor="middle" font-family="Bahnschrift, 'Arial Narrow', sans-serif" font-stretch="condensed"
+        font-weight="600" font-size="42" letter-spacing="2" fill="#e8e2d0">LEAGUE PROGRESSION</text>
+  <text x="256" y="482" text-anchor="middle" font-family="Bahnschrift, 'Arial Narrow', sans-serif" font-stretch="condensed"
+        font-weight="600" font-size="30" letter-spacing="10" fill="#e0453c">OVERHAUL</text>
+</svg>

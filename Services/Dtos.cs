@@ -30,10 +30,17 @@ public sealed record RatingDto
     [JsonPropertyName("place")] public int Place { get; init; }
     [JsonPropertyName("aid")] public long Aid { get; init; }
     [JsonPropertyName("nickname")] public string Nickname { get; init; } = string.Empty;
-    [JsonPropertyName("selectedGameVersion")] public string SelectedGameVersion { get; init; } = "standard";
+    [JsonPropertyName("selectedGameVersion")] public int SelectedGameVersion { get; init; } // EMemberCategory.Default
     [JsonPropertyName("prestigeLevel")] public int PrestigeLevel { get; init; }
-    [JsonPropertyName("prestigeGameMode")] public string PrestigeGameMode { get; init; } = "pve";
+    [JsonPropertyName("prestigeGameMode")] public int PrestigeGameMode { get; init; } = 1; // EGameMode.Pve
     [JsonPropertyName("score")] public long Score { get; init; }
+
+    // Panel only.
+    [JsonPropertyName("isPlayer"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? IsPlayer { get; init; }
+
+    [JsonPropertyName("isYou"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? IsYou { get; init; }
 }
 
 public record PlayerDto
@@ -56,6 +63,7 @@ public sealed record RequirementDto(long Current, long Target);
 public sealed record PlayerDetailsDto : PlayerDto
 {
     public LeaderboardDto Leaderboard { get; init; } = new();
+    public bool SharedCohort { get; init; }
     public List<HistoryEntry> History { get; init; } = [];
 
     /// <summary>Milestones mode only: requirement key to progress towards the next rank.</summary>

@@ -20,6 +20,9 @@ public sealed class ModConfig
     [JsonIgnore]
     public bool IsLeague => Mode == ModeLeague;
 
+    [JsonIgnore]
+    public bool IsSharedCohort => IsLeague && League.SharedCohort;
+
     /// <summary>Returns the first problem found, or null when the config is usable.</summary>
     public string? Validate()
     {
@@ -81,6 +84,7 @@ public sealed class LeagueSettings
 {
     public double RoundDays { get; set; } = 7;
     public int CohortSize { get; set; } = 50;
+    public bool SharedCohort { get; set; } = true;
     public bool CountScavRaids { get; set; }
     public bool FreezeInactive { get; set; } = true;
     public int[] Promote { get; set; } = [25, 25, 25, 25, 20, 20, 0];

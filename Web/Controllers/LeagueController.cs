@@ -86,7 +86,7 @@ public class LeagueController(
         return Json(catalog.Ranks.Select(rank => new
         {
             rank = rank.Rank,
-            name = new { en = loc.RankName("en", rank.Rank), ru = loc.RankName("ru", rank.Rank) },
+            name = new { en = loc.RankName("en", rank.Rank), ru = loc.RankName("ru", rank.Rank), zh = loc.RankName("ch", rank.Rank) },
             image = rank.Image,
             rewards = catalog.RewardsOf(rank.Rank, includeArena).Select(reward =>
             {
@@ -99,7 +99,7 @@ public class LeagueController(
                     type = reward.Type,
                     target,
                     tpl,
-                    name = new { en = catalog.ItemName("en", key), ru = catalog.ItemName("ru", key) },
+                    name = new { en = catalog.ItemName("en", key), ru = catalog.ItemName("ru", key), zh = catalog.ItemName("ch", key) },
                 };
             }).ToList(),
         }).ToList());

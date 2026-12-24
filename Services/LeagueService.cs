@@ -23,7 +23,7 @@ namespace LeagueProgressionOverhaul.Services;
 
 /// <summary>Owns player progress. Every read and write of it happens under one lock.</summary>
 [Injectable(InjectionType.Singleton)]
-public class LeagueService(
+public partial class LeagueService(
     ISptLogger<LeagueService> logger,
     Localization loc,
     ConfigManager configManager,
@@ -178,12 +178,25 @@ public class LeagueService(
         }
 
         var pmc = profile.CharacterData!.PmcData!;
+        var config = Config;
+        if (config.IsSharedCohort)
+        {
+            SyncShared(config);
+        }
+        else
+        {
+            LeaveShared(config);
+        }
+
         var isNew = !store.Players.ContainsKey(profileId.ToString());
         var entry = GetEntry(profileId, pmc);
         var before = Snapshot(entry);
-        var config = Config;
 
-        ApplyRules(profileId, entry, pmc, config);
+        // In a shared cohort ranks and rounds were handled above, for everybody at once.
+        if (!config.IsSharedCohort)
+        {
+            ApplyRules(profileId, entry, pmc, config);
+        }
 
         try
         {
@@ -287,15 +300,9 @@ public class LeagueService(
             return;
         }
 
-        if (entry.Rank == 0)
+        if (!TryRankUp(profileId, entry, config))
         {
-            var finished = entry.Counters.Raids + (config.League.CountScavRaids ? entry.Counters.ScavRaids : 0);
-            if (finished == 0)
-            {
-                return;
-            }
-
-            SetRank(profileId, entry, 1, config);
+            return;
         }
 
         if (entry.Round is null)
@@ -308,13 +315,36 @@ public class LeagueService(
         }
     }
 
+    /// <summary>The first finished raid gives rank 1. Returns false while the player has no rank.</summary>
+    private bool TryRankUp(MongoId profileId, PlayerProgress entry, ModConfig config)
+    {
+        if (entry.Rank == 0)
+        {
+            var finished = entry.Counters.Raids + (config.League.CountScavRaids ? entry.Counters.ScavRaids : 0);
+            if (finished == 0)
+            {
+                return false;
+            }
+
+            SetRank(profileId, entry, 1, config);
+        }
+
+        return true;
+    }
+
+    private static long RoundLength(ModConfig config) => Math.Max(60, (long)(config.League.RoundDays * 86400));
+
+    /// <summary>The next round follows the old one, unless that one would be over already (server was off).</summary>
+    private static long NextStart(long oldEnd, long now, ModConfig config) =>
+        now >= oldEnd && oldEnd + RoundLength(config) > now ? oldEnd : now;
+
     private Round NewRound(long start, int rank, ModConfig config)
     {
         var seed = Random.Shared.Next();
         return new Round
         {
             Start = start,
-            End = start + Math.Max(60, (long)(config.League.RoundDays * 86400)),
+            End = start + RoundLength(config),
             Seed = seed,
             Bots = cohorts.CreateBots(seed, rank, config.League),
         };
@@ -323,12 +353,16 @@ public class LeagueService(
     private void FinishRound(MongoId profileId, PlayerProgress entry, PmcData pmc, long now, ModConfig config)
     {
         var round = entry.Round!;
-        var endedOnTime = now >= round.End;
+        var board = cohorts.Standings(round, Math.Min(now, round.End), pmc.Aid ?? 0, pmc.Info!.Nickname!);
+        ApplyResult(profileId, entry, round, board.First(r => r.IsPlayer).Place, board.Count, config);
+        entry.Round = NewRound(NextStart(round.End, now, config), entry.Rank, config);
+    }
+
+    /// <summary>Promotion or demotion by the player's own rank rules.</summary>
+    private void ApplyResult(MongoId profileId, PlayerProgress entry, Round round, int place, int size, ModConfig config)
+    {
         var from = entry.Rank;
         var rankIndex = Math.Clamp(from, 1, 7) - 1;
-
-        var board = CohortService.Standings(round, endedOnTime ? round.End : now, pmc.Aid ?? 0, pmc.Info!.Nickname!);
-        var place = board.First(r => r.IsPlayer).Place;
 
         var frozen = config.League.FreezeInactive && round.Raids == 0 && round.Xp == 0;
         if (!frozen)
@@ -338,7 +372,7 @@ public class LeagueService(
             {
                 to++;
             }
-            else if (from > 1 && place > board.Count - config.League.Demote[rankIndex])
+            else if (from > 1 && place > size - config.League.Demote[rankIndex])
             {
                 to--;
             }
@@ -353,11 +387,6 @@ public class LeagueService(
             AddHistory(entry, from, to, place, round.Xp);
             logger.Info(loc.Log("log.roundEnded", profileId, place, round.Xp, from, to));
         }
-
-        // The next round follows the old one, unless that one would be over already (server was off).
-        var length = Math.Max(60, (long)(config.League.RoundDays * 86400));
-        var start = endedOnTime && round.End + length > now ? round.End : now;
-        entry.Round = NewRound(start, entry.Rank, config);
     }
 
     private void SetRank(MongoId profileId, PlayerProgress entry, int rank, ModConfig config)
@@ -386,7 +415,7 @@ public class LeagueService(
         logger.Info(loc.Log("log.rankChanged", profileId, from, rank));
 
         // New opponents of the new rank; the player's own round progress is kept.
-        if (entry.Round is { } round && config.IsLeague)
+        if (entry.Round is { } round && config.IsLeague && !config.IsSharedCohort)
         {
             round.Bots = cohorts.CreateBots(round.Seed, rank, config.League);
         }
@@ -581,7 +610,18 @@ public class LeagueService(
                 }
 
                 var pmc = profile.CharacterData!.PmcData!;
-                Count(profileId, GetEntry(profileId, pmc), pmc, results, Config);
+                var config = Config;
+                if (config.IsSharedCohort)
+                {
+                    // A shared round that ran out before this raid must not receive its XP.
+                    SyncShared(config);
+                }
+                else
+                {
+                    LeaveShared(config);
+                }
+
+                Count(profileId, GetEntry(profileId, pmc), pmc, results, config);
                 store.Save();
             }
             finally
@@ -613,7 +653,7 @@ public class LeagueService(
         var countsForLeague = !isScav || config.League.CountScavRaids;
 
         // A round that ran out before this raid must not receive its XP.
-        if (config.IsLeague && entry.Round is { } old && Now >= old.End)
+        if (config.IsLeague && !config.IsSharedCohort && entry.Round is { } old && Now >= old.End)
         {
             FinishRound(profileId, entry, pmc, Now, config);
         }
@@ -661,6 +701,11 @@ public class LeagueService(
             counters.TotalXp += xp;
             if (config.IsLeague)
             {
+                if (config.IsSharedCohort)
+                {
+                    JoinShared(entry, config);
+                }
+
                 entry.Round ??= NewRound(Now, Math.Max(1, entry.Rank), config);
                 entry.Round.Xp += xp;
                 if (!isTransit)
@@ -708,7 +753,7 @@ public class LeagueService(
         await ProcessAsync(profileId, cancellationToken);
         return await LockedAsync(() =>
             store.Players.TryGetValue(profileId.ToString(), out var entry) && GetUsableProfile(profileId) is { } profile
-                ? Leaderboard(entry, profile.CharacterData!.PmcData!)
+                ? Leaderboard(profileId, entry, profile.CharacterData!.PmcData!, false)
                 : new LeaderboardDto(), cancellationToken);
     }
 
@@ -758,7 +803,8 @@ public class LeagueService(
                 RoundEnd = player.RoundEnd,
                 Counters = player.Counters,
                 RewardedRanks = player.RewardedRanks,
-                Leaderboard = Leaderboard(entry, pmc),
+                Leaderboard = Leaderboard(profileId, entry, pmc, true),
+                SharedCohort = config.IsSharedCohort,
                 History = entry.History.ToList(),
                 NextRequirements = config.Mode == ModConfig.ModeMilestones && entry.Rank < 7
                     ? NextRequirements(entry, pmc, config.Milestones)
@@ -772,21 +818,50 @@ public class LeagueService(
     public Task<string?> SetRankAsync(MongoId profileId, int rank, CancellationToken cancellationToken) =>
         AdminAsync(profileId, (entry, _) =>
         {
-            SetRank(profileId, entry, rank, Config);
+            var config = Config;
+            SetRank(profileId, entry, rank, config);
+            if (config.IsSharedCohort)
+            {
+                RefreshSharedBots(config);
+            }
+
             return null;
         }, cancellationToken);
 
-    public Task<string?> EndRoundAsync(MongoId profileId, CancellationToken cancellationToken) =>
-        AdminAsync(profileId, (entry, pmc) =>
+    /// <summary>In a shared cohort this ends the round of every player.</summary>
+    public async Task<string?> EndRoundAsync(MongoId profileId, CancellationToken cancellationToken)
+    {
+        var error = await AdminAsync(profileId, (entry, pmc) =>
         {
-            if (!Config.IsLeague || entry.Round is null)
+            var config = Config;
+            if (config.IsSharedCohort)
+            {
+                if (store.Shared is null)
+                {
+                    return "no active round";
+                }
+
+                FinishShared(Roster(), Now, config);
+                return null;
+            }
+
+            if (!config.IsLeague || entry.Round is null)
             {
                 return "no active round";
             }
 
-            FinishRound(profileId, entry, pmc, Now, Config);
+            FinishRound(profileId, entry, pmc, Now, config);
             return null;
         }, cancellationToken);
+
+        if (error is null && Config.IsSharedCohort)
+        {
+            // Mails and rewards of the other players.
+            await ProcessAllAsync(cancellationToken);
+        }
+
+        return error;
+    }
 
     public Task<string?> ResetAsync(MongoId profileId, CancellationToken cancellationToken) =>
         LockedAsync<string?>(() =>
@@ -802,6 +877,12 @@ public class LeagueService(
             }
 
             store.Save();
+            if (_ready && Config.IsSharedCohort)
+            {
+                // A bot takes the freed slot.
+                SyncShared(Config);
+            }
+
             return null;
         }, cancellationToken);
 
@@ -869,9 +950,11 @@ public class LeagueService(
         var pmc = profile.CharacterData!.PmcData!;
         var entry = Peek(profileId, pmc);
         var round = Config.IsLeague ? entry.Round : null;
-        var me = round is null
-            ? null
-            : CohortService.Standings(round, Now, pmc.Aid ?? 0, pmc.Info!.Nickname!).First(r => r.IsPlayer);
+        var me = Board(profileId, entry, pmc)?.FirstOrDefault(r => r.ProfileId == profileId.ToString());
+        if (me is null)
+        {
+            round = null;
+        }
 
         return new PlayerDto
         {
@@ -889,28 +972,56 @@ public class LeagueService(
         };
     }
 
-    private LeaderboardDto Leaderboard(PlayerProgress entry, PmcData pmc)
+    /// <summary>Current cohort board of the player, or null when they are in no round.</summary>
+    private List<Standing>? Board(MongoId profileId, PlayerProgress entry, PmcData pmc)
     {
         var config = Config;
         if (!config.IsLeague || entry.Round is not { } round)
         {
+            return null;
+        }
+
+        if (config.IsSharedCohort)
+        {
+            return entry.Rank > 0 && store.Shared is { } shared && IsMember(round, shared)
+                ? SharedStandings(shared, Members(Roster(false), shared), Now)
+                : null;
+        }
+
+        return cohorts.Standings(round, Now, pmc.Aid ?? 0, pmc.Info!.Nickname!, profileId.ToString());
+    }
+
+    /// <param name="panel">Mark real players; the game response stays as the client knows it.</param>
+    private LeaderboardDto Leaderboard(MongoId profileId, PlayerProgress entry, PmcData pmc, bool panel)
+    {
+        var config = Config;
+        if (Board(profileId, entry, pmc) is not { } board)
+        {
             return new LeaderboardDto();
         }
 
-        var board = CohortService.Standings(round, Now, pmc.Aid ?? 0, pmc.Info!.Nickname!);
+        var id = profileId.ToString();
         var index = Math.Clamp(entry.Rank, 1, 7) - 1;
         var promote = entry.Rank < 7 ? Math.Min(config.League.Promote[index], board.Count) : 0;
         var demote = entry.Rank > 1 ? Math.Min(config.League.Demote[index], board.Count - promote) : 0;
 
         return new LeaderboardDto
         {
-            RoundEndTime = round.End,
+            RoundEndTime = entry.Round!.End,
             PromoteCount = promote,
             DemoteCount = demote,
             NotChangedCount = board.Count - promote - demote,
             CohortSize = board.Count,
             Rating = board
-                .Select(r => new RatingDto { Place = r.Place, Aid = r.Aid, Nickname = r.Nickname, Score = r.Score })
+                .Select(r => new RatingDto
+                {
+                    Place = r.Place,
+                    Aid = r.Aid,
+                    Nickname = r.Nickname,
+                    Score = r.Score,
+                    IsPlayer = panel && r.IsPlayer ? true : null,
+                    IsYou = panel && r.ProfileId == id ? true : null,
+                })
                 .ToList(),
         };
     }

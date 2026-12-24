@@ -52,7 +52,7 @@ public class Localization(ISptLogger<Localization> logger, LocaleTable localeTab
 
         try
         {
-            _serverLocale = localeService.GetDesiredServerLocale() ?? Fallback;
+            _serverLocale = Alias(localeService.GetDesiredServerLocale() ?? Fallback);
         }
         catch
         {
@@ -61,6 +61,10 @@ public class Localization(ISptLogger<Localization> logger, LocaleTable localeTab
 
         RegisterMailTexts();
     }
+
+    /// <summary>The game code for Simplified Chinese is "ch".</summary>
+    private static string Alias(string lang) =>
+        lang.ToLowerInvariant() is "zh" or "zh-cn" or "cn" ? "ch" : lang;
 
     /// <summary>Prefixed text in the server locale.</summary>
     public string Log(string key, params object?[] args) => Prefix + Format(_serverLocale, key, args);

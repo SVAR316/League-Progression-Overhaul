@@ -5,6 +5,8 @@
   "league": {
     "roundDays": 7,
     "cohortSize": 50,
+    // true: all real players of the server share one cohort, bots fill the free slots. false: a private cohort each
+    "sharedCohort": true,
     "countScavRaids": false,
     "freezeInactive": true,
     // Per rank I..VII

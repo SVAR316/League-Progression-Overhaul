@@ -17,6 +17,14 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
+  <!-- The client plugin has its own project. -->
+  <ItemGroup>
+    <Compile Remove="client\**" />
+    <Content Remove="client\**" />
+    <None Remove="client\**" />
+    <EmbeddedResource Remove="client\**" />
+  </ItemGroup>
+
   <!-- SPT 5.0 server packages are not published to NuGet; reference the server's own assemblies. -->
   <ItemGroup>
     <Reference Include="SPTarkov.Common"><HintPath>$(SptDir)\SPT_Runtime\SPTarkov.Common.dll</HintPath><Private>false</Private></Reference>
