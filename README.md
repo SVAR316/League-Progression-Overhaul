@@ -13,9 +13,9 @@ Brings the in-game **Leagues** screen back to SPT 5.0 and gives a fair way to ea
 - Modes "Level and challenges" and "Instant unlock" are planned for a future update.
 
 ## Installation
-Two archives:
-- **LeagueProgressionOverhaul-Server** — extract into the SPT folder (contains `SPT_Runtime/user/mods/LeagueProgressionOverhaul`). With FIKA: install on the host only.
-- **LeagueProgressionOverhaul-Client** — extract into the SPT folder (contains `BepInEx/plugins/LeagueProgressionOverhaul`). Required for the leaderboard tab in PvE. With FIKA: every player installs it.
+Extract the archive into the SPT folder. It contains two parts:
+- `SPT_Runtime/user/mods/LeagueProgressionOverhaul` — server mod. With FIKA it is needed on the host only.
+- `BepInEx/plugins/LeagueProgressionOverhaul` — client plugin, required for the leaderboard tab in PvE. With FIKA every player installs it.
 
 Remove **LeagueUnlocker** if installed: it unlocks every reward at once. If it is found, the mod warns in the log and does not resend items it already mailed.
 

@@ -13,9 +13,9 @@
 - Режимы «Уровень и испытания» и «Всё сразу» появятся в следующих обновлениях.
 
 ## Установка
-Два архива:
-- **LeagueProgressionOverhaul-Server**: распаковать в папку SPT (внутри `SPT_Runtime/user/mods/LeagueProgressionOverhaul`). С FIKA ставится только на хост.
-- **LeagueProgressionOverhaul-Client**: распаковать в папку SPT (внутри `BepInEx/plugins/LeagueProgressionOverhaul`). Нужен для вкладки «Таблица лидеров» в PvE. С FIKA ставит каждый игрок.
+Распакуйте архив в папку SPT. Внутри две части:
+- `SPT_Runtime/user/mods/LeagueProgressionOverhaul`: серверный мод. С FIKA нужен только на хосте.
+- `BepInEx/plugins/LeagueProgressionOverhaul`: клиентский плагин, нужен для вкладки «Таблица лидеров» в PvE. С FIKA ставит каждый игрок.
 
 Удалите **LeagueUnlocker**, если он установлен: он сразу открывает все награды. Если мод его найдёт, он предупредит в логе и не будет повторно слать предметы, которые тот уже отправил.
 
